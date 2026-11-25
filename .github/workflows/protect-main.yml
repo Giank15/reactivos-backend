@@ -1,0 +1,16 @@
+# .github/workflows/protect-main.yml
+name: Protect Main Branch
+on:
+  push:
+    branches: [ main ]
+jobs:
+  check-changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for direct changes to package.json
+        run: |
+          if git diff HEAD^ HEAD --name-only | grep -q "package.json"; then
+            echo "❌ Direct changes to package.json detected. Please use a Pull Request."
+            exit 1
+          fi

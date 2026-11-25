@@ -1,0 +1,26 @@
+name: Gitleaks Secret Scan
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 3 * * *' # Se ejecuta diariamente a las 3 AM UTC
+
+jobs:
+  gitleaks-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Importante: clona todo el historial para escanearlo
+
+      - name: Run Gitleaks
+        run: |
+          GITLEAKS_VERSION="8.30.1"
+          # El nombre correcto del archivo es gitleaks_${VERSION}_linux_x64.tar.gz
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C /usr/local/bin gitleaks
+          # Ejecuta el escaneo
+          gitleaks detect --source . --verbose --redact --log-opts="origin/main..HEAD"

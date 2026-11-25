@@ -1,0 +1,35 @@
+# To get started with Dependabot version updates, you'll need to specify which
+# package ecosystems to update and where the package manifests are located.
+# Please see the documentation for all configuration options:
+# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  - package-ecosystem: "npm" # See documentation for possible values
+    directory: "/" # Location of package manifests
+    schedule:
+      interval: "weekly" # Frecuencia de revisión (diaria, semanal o mensual)
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Guayaquil" # Tu zona horaria
+    open-pull-requests-limit: 10 # Límite de PRs abiertos simultáneamente
+    labels:
+      - "dependencies"
+      - "security"
+    # Agrupar actualizaciones menores y de parche para reducir el ruido de PRs
+    groups:
+      production-dependencies:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "@types/*"
+          - "eslint*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Configuración para las GitHub Actions (ej. las que añadimos para Gitleaks y Semgrep)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

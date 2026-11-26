@@ -1,0 +1,11 @@
+# Our security address
+Contact: giancarlo_queirolo.15@outlook.es
+
+# Our security policy
+Preferred-Languages: es, en
+
+# Expiration date (actualiza cada año)
+Expires: 2027-12-31T23:59:59.000Z
+
+# Canonical URL
+Canonical: https://api.reactivos.neoluminastudio.com/.well-known/security.txt

@@ -18,9 +18,9 @@ export class LeadsService {
     });
   }
 
-  async sendPackageLeadNotification(params: {
+  async sendManagerLeadNotification(params: {
     to: string;
-    packageTitle: string;
+    managerName: string;
     leadName: string;
     leadEmail: string;
     leadPhone?: string;
@@ -30,7 +30,7 @@ export class LeadsService {
       await this.transporter.sendMail({
         from: process.env.SMTP_FROM || process.env.SMTP_USER,
         to: params.to,
-        subject: `Nueva consulta: ${params.packageTitle}`,
+        subject: `Nueva consulta: ${params.managerName}`,
         text: [
           `Nombre: ${params.leadName}`,
           `Email: ${params.leadEmail}`,
@@ -40,7 +40,7 @@ export class LeadsService {
           params.leadMessage || '(sin mensaje)',
         ].join('\n'),
       });
-      this.logger.log(`Correo enviado a ${params.to} por lead de paquete`);
+      this.logger.log(`Correo enviado a ${params.to} por lead de encargado/a`);
     } catch (err) {
       this.logger.error(`Error enviando correo a ${params.to}`, err as Error);
     }

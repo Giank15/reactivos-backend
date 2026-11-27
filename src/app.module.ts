@@ -15,6 +15,9 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { GalleryModule } from './modules/gallery/gallery.module.js';
 import { GalleryLabelsModule } from './modules/gallery-labels/gallery-labels.module.js';
 import { HealthModule } from './modules/health/health.module.js';
+import { LabsModule } from './modules/labs/labs.module.js';
+import { ManagersModule } from './modules/managers/managers.module.js';
+import { ReagentsModule } from './modules/reagents/reagents.module.js';
 import { RolesModule } from './modules/roles/roles.module.js';
 import { SecurityModule } from './modules/security/security.module.js';
 import { UsersModule } from './modules/users/users.module.js';
@@ -42,14 +45,17 @@ import { HashService } from './security/hash.service.js';
         limit: parseInt(process.env.THROTTLE_LIMIT || '100', 10),
       },
     ]),
+    AuthModule,
     PaginationModule,
     SecurityModule,
     StorageModule,
     // Modules
-    AuthModule,
     GalleryModule,
     GalleryLabelsModule,
     HealthModule,
+    LabsModule,
+    ManagersModule,
+    ReagentsModule,
     RolesModule,
     UsersModule,
 

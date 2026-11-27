@@ -18,6 +18,7 @@ import { Permissions } from '../common/decorators/permissions.decorator.js';
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB (ajustar según definan)
 const ALLOWED = new Set([
+  'doc/pdf',
   'image/jpeg', 'image/png', 'image/webp', 'image/gif',
   'video/mp4', 'video/webm',
 ]);
@@ -41,7 +42,7 @@ export class StorageController {
 
     if (!ALLOWED.has(file.mimetype)) {
       throw new BadRequestException(
-        `Tipo de archivo no permitido: ${file.mimetype}. Solo se aceptan JPEG, PNG, WEBP, MP4 o WEBM`,
+        `Tipo de archivo no permitido: ${file.mimetype}. Solo se aceptan PDF, JPEG, PNG, WEBP, MP4 o WEBM`,
       );
     }
 

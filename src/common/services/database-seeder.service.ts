@@ -12,6 +12,9 @@ import { HashService } from '../../security/hash.service.js';
 const CONTENT_MODULES = [
   'gallery',
   'gallery-labels',
+  'labs',
+  'managers',
+  'reagents',
   'roles',
   'users',
 ];

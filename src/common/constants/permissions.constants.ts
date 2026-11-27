@@ -47,6 +47,18 @@ export const MODULE_METADATA_MAP: Record<
     label: 'Etiquetas de galería',
     description: 'Catálogo administrable de etiquetas para la galería',
   },
+  labs: {
+    label: 'Labotarios',
+    description: 'Lista de los laboratorios vinculos',
+  },
+  managers: {
+    label: 'Responsables y encargados',
+    description: 'Gestión de los perfiles del personal responsable de los laboratorios',
+  },
+  reagents: {
+    label: 'Reactivos',
+    description: 'Catálogo administrable de los reactivos disponibles',
+  },
   roles: {
     label: 'Roles y Permisos',
     description: 'Creación y configuración de roles de acceso',

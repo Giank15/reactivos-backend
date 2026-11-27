@@ -115,7 +115,7 @@ export class AuthService {
       password: hashedPassword,
       firstName: dto.firstName,
       lastName: dto.lastName,
-      role: roleDoc._id,
+      role: (roleDoc as any)._id,
     });
 
     this.logger.log(`register ok user=${user.email}`);

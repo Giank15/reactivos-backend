@@ -130,7 +130,7 @@ async function bootstrap() {
 
   logger.log(`🚀 Server running on http://localhost:${port}/api`);
   logger.log(`🏥 Health check: http://localhost:${port}/api/health`);
-  logger.log(`Swagger documentation: http://localhost:${port}/api/docs`);
+  logger.log(`📚 Swagger documentation: http://localhost:${port}/api/docs`);
   logger.log(`🔒 Security headers enabled`);
   logger.log(`🌐 CORS origins: ${allowedOrigins.join(', ')}`);
 

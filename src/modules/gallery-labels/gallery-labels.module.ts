@@ -3,11 +3,11 @@ import { MongooseModule } from '@nestjs/mongoose';
 import {
   GalleryLabel,
   GalleryLabelSchema,
-} from './schemas/gallery-label.schema';
-import { Gallery, GallerySchema } from '../gallery/schemas/gallery.schema';
-import { GalleryLabelsService } from './gallery-labels.service';
-import { GalleryLabelsController } from './gallery-labels.controller';
-import { PaginationModule } from '../../pagination/pagination.module';
+} from './schemas/gallery-label.schema.js';
+import { Gallery, GallerySchema } from '../gallery/schemas/gallery.schema.js';
+import { GalleryLabelsService } from './gallery-labels.service.js';
+import { GalleryLabelsController } from './gallery-labels.controller.js';
+import { PaginationModule } from '../../pagination/pagination.module.js';
 
 @Module({
   imports: [
@@ -21,4 +21,4 @@ import { PaginationModule } from '../../pagination/pagination.module';
   providers: [GalleryLabelsService],
   exports: [GalleryLabelsService],
 })
-export class GalleryLabelsModule {}
+export class GalleryLabelsModule { }

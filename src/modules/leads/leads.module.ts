@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { LeadsService } from './leads.service';
+import { LeadsService } from './leads.service.js';
 
 @Module({
   providers: [LeadsService],

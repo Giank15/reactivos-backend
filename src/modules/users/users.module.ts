@@ -1,11 +1,11 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { UsersController } from './users.controller';
-import { UsersService } from './users.service';
-import { User, UserSchema } from './schemas/user.schema';
-import { Role, RoleSchema } from '../roles/schemas/role.schema';
-import { PaginationModule } from '../../pagination/pagination.module';
-import { HashService } from '../../security/hash.service';
+import { UsersController } from './users.controller.js';
+import { UsersService } from './users.service.js';
+import { User, UserSchema } from './schemas/user.schema.js';
+import { Role, RoleSchema } from '../roles/schemas/role.schema.js';
+import { PaginationModule } from '../../pagination/pagination.module.js';
+import { HashService } from '../../security/hash.service.js';
 
 @Module({
   imports: [
@@ -19,4 +19,4 @@ import { HashService } from '../../security/hash.service';
   providers: [UsersService, HashService],
   exports: [UsersService, MongooseModule],
 })
-export class UsersModule {}
+export class UsersModule { }

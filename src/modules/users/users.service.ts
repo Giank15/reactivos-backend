@@ -6,13 +6,13 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { User, UserDocument } from './schemas/user.schema';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { CreateUserDto } from './dto/create-user.dto';
-import { ErrorCodes } from '../../common/constants/error-codes';
-import { PaginationService } from '../../pagination/pagination.service';
-import { HashService } from '../../security/hash.service';
-import { Role, RoleDocument } from '../roles/schemas/role.schema';
+import { User, UserDocument } from './schemas/user.schema.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
+import { CreateUserDto } from './dto/create-user.dto.js';
+import { ErrorCodes } from '../../common/constants/error-codes.js';
+import { PaginationService } from '../../pagination/pagination.service.js';
+import { HashService } from '../../security/hash.service.js';
+import { Role, RoleDocument } from '../roles/schemas/role.schema.js';
 
 @Injectable()
 export class UsersService {
@@ -23,7 +23,7 @@ export class UsersService {
     @InjectModel(Role.name) private roleModel: Model<RoleDocument>,
     private paginationService: PaginationService,
     private hashService: HashService,
-  ) {}
+  ) { }
 
   async create(dto: CreateUserDto) {
     const existingUser = await this.userModel.findOne({

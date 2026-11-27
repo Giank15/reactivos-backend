@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
-import { PERMISSION_ACTIONS } from '../../../common/constants/permissions.constants';
+import { PERMISSION_ACTIONS } from '../../../common/constants/permissions.constants.js';
 
 class PermissionDto {
   // El módulo (resource) se valida en runtime contra el catálogo

@@ -8,11 +8,11 @@ import {
   Put,
   Inject,
 } from '@nestjs/common';
-import { RolesService } from './roles.service';
-import { CreateRoleDto } from './dto/create-role.dto';
-import { UpdateRoleDto } from './dto/update-role.dto';
+import { RolesService } from './roles.service.js';
+import { CreateRoleDto } from './dto/create-role.dto.js';
+import { UpdateRoleDto } from './dto/update-role.dto.js';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { Permissions } from '../../common/decorators/permissions.decorator';
+import { Permissions } from '../../common/decorators/permissions.decorator.js';
 
 @ApiTags('roles')
 @Controller('roles')

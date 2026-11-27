@@ -10,14 +10,14 @@ import {
   UseGuards,
   Inject,
 } from '@nestjs/common';
-import { GalleryLabelsService } from './gallery-labels.service';
-import { CreateGalleryLabelDto } from './dto/create-gallery-label.dto';
-import { UpdateGalleryLabelDto } from './dto/update-gallery-label.dto';
+import { GalleryLabelsService } from './gallery-labels.service.js';
+import { CreateGalleryLabelDto } from './dto/create-gallery-label.dto.js';
+import { UpdateGalleryLabelDto } from './dto/update-gallery-label.dto.js';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { RolesGuard } from '../../common/guards/roles.guard';
-import { Public } from '../../common/decorators/public.decorator';
-import { Permissions } from '../../common/decorators/permissions.decorator';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../../common/guards/roles.guard.js';
+import { Public } from '../../common/decorators/public.decorator.js';
+import { Permissions } from '../../common/decorators/permissions.decorator.js';
 
 @ApiTags('gallery-labels')
 @Controller('gallery-labels')

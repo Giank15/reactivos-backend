@@ -6,15 +6,15 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { PaginationService } from '../../pagination/pagination.service';
-import { slugify } from '../../utils/string.util';
-import { CreateGalleryLabelDto } from './dto/create-gallery-label.dto';
-import { UpdateGalleryLabelDto } from './dto/update-gallery-label.dto';
+import { PaginationService } from '../../pagination/pagination.service.js';
+import { slugify } from '../../utils/string.util.js';
+import { CreateGalleryLabelDto } from './dto/create-gallery-label.dto.js';
+import { UpdateGalleryLabelDto } from './dto/update-gallery-label.dto.js';
 import {
   GalleryLabel,
   GalleryLabelDocument,
-} from './schemas/gallery-label.schema';
-import { Gallery, GalleryDocument } from '../gallery/schemas/gallery.schema';
+} from './schemas/gallery-label.schema.js';
+import { Gallery, GalleryDocument } from '../gallery/schemas/gallery.schema.js';
 
 @Injectable()
 export class GalleryLabelsService {
@@ -26,7 +26,7 @@ export class GalleryLabelsService {
     @InjectModel(Gallery.name)
     private readonly galleryModel: Model<GalleryDocument>,
     private readonly paginationService: PaginationService,
-  ) {}
+  ) { }
 
   private async ensureUniqueSlug(
     base: string,

@@ -1,12 +1,12 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
-import { User, UserSchema } from '../users/schemas/user.schema';
-import { RefreshToken, RefreshTokenSchema } from './schemas/refresh-token.schema';
-import { HashService } from '../../security/hash.service';
-import { TokenService } from '../../security/token.service';
-import { RolesModule } from '../roles/roles.module';
+import { AuthController } from './auth.controller.js';
+import { AuthService } from './auth.service.js';
+import { User, UserSchema } from '../users/schemas/user.schema.js';
+import { RefreshToken, RefreshTokenSchema } from './schemas/refresh-token.schema.js';
+import { HashService } from '../../security/hash.service.js';
+import { TokenService } from '../../security/token.service.js';
+import { RolesModule } from '../roles/roles.module.js';
 
 @Module({
     imports: [

@@ -13,15 +13,15 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
-import { AuthService } from './auth.service';
-import { TokenService } from '../../security/token.service';
-import { LoginDto } from './dto/login.dto';
-import { RegisterDto } from './dto/register.dto';
-import { ChangePasswordDto } from './dto/change-password.dto';
-import { Public } from '../../common/decorators/public.decorator';
+import { AuthService } from './auth.service.js';
+import { TokenService } from '../../security/token.service.js';
+import { LoginDto } from './dto/login.dto.js';
+import { RegisterDto } from './dto/register.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { Public } from '../../common/decorators/public.decorator.js';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { ErrorCodes } from '../../common/constants/error-codes';
-import { LoginThrottleGuard } from '../../common/guards/login-throttle.guard';
+import { ErrorCodes } from '../../common/constants/error-codes.js';
+import { LoginThrottleGuard } from '../../common/guards/login-throttle.guard.js';
 
 @ApiTags('auth')
 @Controller('auth')

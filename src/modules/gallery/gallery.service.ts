@@ -1,13 +1,13 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
-import { Gallery, GalleryDocument } from './schemas/gallery.schema';
-import { CreateGalleryDto } from './dto/create-gallery.dto';
-import { UpdateGalleryDto } from './dto/update-gallery.dto';
-import { PaginationService } from '../../pagination/pagination.service';
-import { slugify } from '../../utils/string.util';
-import { StorageService } from '../../storage/storage.service';
-import { GalleryLabelsService } from '../gallery-labels/gallery-labels.service';
+import { Gallery, GalleryDocument } from './schemas/gallery.schema.js';
+import { CreateGalleryDto } from './dto/create-gallery.dto.js';
+import { UpdateGalleryDto } from './dto/update-gallery.dto.js';
+import { PaginationService } from '../../pagination/pagination.service.js';
+import { slugify } from '../../utils/string.util.js';
+import { StorageService } from '../../storage/storage.service.js';
+import { GalleryLabelsService } from '../gallery-labels/gallery-labels.service.js';
 
 @Injectable()
 export class GalleryService {

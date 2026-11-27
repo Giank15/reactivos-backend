@@ -1,3 +1,4 @@
+/** Payload firmado del access token. */
 export interface JwtPayload {
     sub: string;
     email: string;
@@ -14,19 +15,32 @@ export interface RefreshTokenPayload {
     exp?: number;
 }
 
+/**
+ * Forma normalizada que el JwtStrategy deja en `req.user`.
+ * Nota: `id` (no `sub`) — el strategy hace el mapeo `sub → id`.
+ * Este es el tipo que consume `@CurrentUser()` y los servicios.
+ */
+export interface AuthUser {
+    id: string;
+    email: string;
+    role: string;
+}
+
 export interface AuthTokens {
     accessToken: string;
     refreshToken: string;
 }
 
-export interface AuthResponse {
-    accessToken: string;
-    refreshToken: string;
-    user: {
-        id: string;
-        email: string;
-        firstName: string;
-        lastName: string;
-        role: string;
-    };
+/** Vista pública de usuario para respuestas (`/auth/me`, etc.). */
+export interface AuthUserView {
+    id: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    requiresPasswordChange: boolean;
+}
+
+export interface AuthResponse extends AuthTokens {
+    user: AuthUserView;
 }

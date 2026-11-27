@@ -1,4 +1,4 @@
 import { PartialType } from '@nestjs/mapped-types';
-import { CreateGalleryLabelDto } from './create-gallery-label.dto';
+import { CreateGalleryLabelDto } from './create-gallery-label.dto.js';
 
-export class UpdateGalleryLabelDto extends PartialType(CreateGalleryLabelDto) {}
+export class UpdateGalleryLabelDto extends PartialType(CreateGalleryLabelDto) { }

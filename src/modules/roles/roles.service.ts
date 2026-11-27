@@ -7,15 +7,15 @@ import {
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import { Role, RoleDocument } from './schemas/role.schema';
-import { User, UserDocument } from '../users/schemas/user.schema';
-import { CreateRoleDto } from './dto/create-role.dto';
-import { UpdateRoleDto } from './dto/update-role.dto';
+import { Role, RoleDocument } from './schemas/role.schema.js';
+import { User, UserDocument } from '../users/schemas/user.schema.js';
+import { CreateRoleDto } from './dto/create-role.dto.js';
+import { UpdateRoleDto } from './dto/update-role.dto.js';
 import {
   PERMISSION_ACTIONS,
   ACTION_LABELS,
-} from '../../common/constants/permissions.constants';
-import { PermissionDiscoveryService } from '../../common/services/permission-discovery.service';
+} from '../../common/constants/permissions.constants.js';
+import { PermissionDiscoveryService } from '../../common/services/permission-discovery.service.js';
 
 export interface RoleWithMeta {
   _id: string;

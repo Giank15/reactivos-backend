@@ -9,11 +9,11 @@ import {
     Query,
     Inject,
 } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { CreateUserDto } from './dto/create-user.dto';
+import { UsersService } from './users.service.js';
+import { UpdateUserDto } from './dto/update-user.dto.js';
+import { CreateUserDto } from './dto/create-user.dto.js';
 import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
-import { Permissions } from '../../common/decorators/permissions.decorator';
+import { Permissions } from '../../common/decorators/permissions.decorator.js';
 
 @ApiTags('users')
 @Controller('users')

@@ -21,6 +21,7 @@ import { ReagentsModule } from './modules/reagents/reagents.module.js';
 import { RolesModule } from './modules/roles/roles.module.js';
 import { SecurityModule } from './modules/security/security.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { ToolsModule } from './modules/tools/tools.module.js';
 
 import {
   GalleryLabel,
@@ -57,6 +58,7 @@ import { HashService } from './security/hash.service.js';
     ManagersModule,
     ReagentsModule,
     RolesModule,
+    ToolsModule,
     UsersModule,
 
     DatabaseSeederModule,

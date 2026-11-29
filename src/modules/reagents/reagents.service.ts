@@ -61,9 +61,10 @@ export class ReagentsService {
         return {
             ...this.toPublic(doc),
             code: doc.code,
-            amount: doc.amount,
+            totalAmount: doc.totalAmount,
             description: doc.description,
             technicalSpec: doc.technicalSpec,
+            store: doc.store ?? [],
             labs: (doc.labs ?? [])
                 // Filtro defensivo: si un laboratorio fue borrado, su populate
                 // devuelve null — la excluimos en vez de romper el detalle del Reagent.
@@ -85,21 +86,18 @@ export class ReagentsService {
         return publicUrl.length > 0 && url.startsWith(publicUrl);
     }
 
-    private async cleanupImages(
-        oldImage: string | undefined,
-        newImage: string | undefined,
-        oldGallery: string[] = [],
-        newGallery: string[] = [],
-    ): Promise<void> {
-        // Imagen principal: solo borra si cambió
-        if (oldImage && oldImage !== newImage && this.isManagedUrl(oldImage)) {
-            await this.storageService.deleteFile(oldImage);
+    private extractImageUrls(
+        items: Array<Record<string, any>> = [],
+        imageFields: string[] = ['image'],
+    ): string[] {
+        const urls: string[] = [];
+        for (const item of items) {
+            for (const field of imageFields) {
+                const url = item[field];
+                if (this.isManagedUrl(url)) urls.push(url);
+            }
         }
-        // Gallery: borra las que estaban antes y ya no están en la nueva lista
-        const removed = oldGallery.filter((url) => !newGallery.includes(url));
-        for (const url of removed) {
-            if (this.isManagedUrl(url)) await this.storageService.deleteFile(url);
-        }
+        return urls;
     }
 
     // ==================== ADMIN ====================
@@ -141,10 +139,14 @@ export class ReagentsService {
 
     async update(id: string, dto: UpdateReagentDto): Promise<ReagentDocument> {
         const current = await this.findOne(id);
-
         if (dto.refImage !== undefined) {
             if (current.refImage && current.refImage !== (dto.refImage ?? current.refImage) && this.isManagedUrl(current.refImage)) {
                 await this.storageService.deleteFile(current.refImage);
+            }
+        }
+        if (dto.technicalSpec !== undefined) {
+            if (current.technicalSpec && current.technicalSpec !== (dto.technicalSpec ?? current.technicalSpec) && this.isManagedUrl(current.technicalSpec)) {
+                await this.storageService.deleteFile(current.technicalSpec);
             }
         }
         const payload: any = { ...dto };
@@ -162,22 +164,26 @@ export class ReagentsService {
         const doc = await this.reagentModel.findByIdAndDelete(id);
         if (!doc) throw new NotFoundException('Reagent not found');
         if (this.isManagedUrl(doc.refImage)) await this.storageService.deleteFile(doc.refImage);
+        if (this.isManagedUrl(doc.technicalSpec)) await this.storageService.deleteFile(doc.technicalSpec);
         this.logger.log(`Reagent deleted: ${doc.slug}`);
     }
 
     // ==================== PUBLIC ====================
 
-    async findAllPublic(type?: string, featured?: boolean, search?: string) {
+    getClassifications() {
+        return CLASSIFICATIONS_LIST;
+    }
+
+    async findAllPublic(search?: string, classification?: string) {
         const filter: any = { isActive: true };
-        if (type && type !== 'todos') filter.type = type;
-        if (featured !== undefined) filter.featured = featured;
         if (search) {
             const safe = sanitizeSearch(search);
             filter.$or = [
-                { title: { $regex: safe, $options: 'i' } },
+                { name: { $regex: safe, $options: 'i' } },
                 { shortDescription: { $regex: safe, $options: 'i' } },
             ];
         }
+        if (classification) filter.classification = classification;
         const docs = await this.reagentModel.find(filter).sort({ date: 1 }).lean();
         return docs.map((d) => this.toPublic(d));
     }

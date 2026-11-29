@@ -17,8 +17,42 @@ import {
 } from '../schemas/reagent.schema.js';
 
 class ReagentLabDto {
+    @ApiProperty({ required: true })
     @IsMongoId({ message: 'LabId must be a valid MongoDB ObjectId' })
     labId!: string;
+
+    @ApiProperty({ required: false, default: 0 })
+    @IsNumber()
+    @IsOptional()
+    amount?: number;
+}
+
+class ReagentStoreDto {
+    @ApiProperty({ required: true })
+    @IsString()
+    @IsNotEmpty()
+    name!: string;
+
+    @ApiProperty({ required: false, default: '' })
+    @IsOptional()
+    @IsString()
+    location?: string;
+
+    @ApiProperty({ required: false, default: '' })
+    @IsOptional()
+    @IsString()
+    description?: string;
+
+    @ApiProperty({ required: false, default: 0 })
+    @IsNumber()
+    @IsOptional()
+    amount?: number;
+
+    @ApiProperty({ required: false, default: [], type: [String] })
+    @IsOptional()
+    @IsArray()
+    @IsString({ each: true })
+    shelves?: string[];
 }
 
 export class CreateReagentDto {
@@ -33,6 +67,12 @@ export class CreateReagentDto {
     @ValidateNested({ each: true })
     @Type(() => ReagentLabDto)
     labs?: ReagentLabDto[];
+
+    @ApiProperty({ required: false, type: ReagentStoreDto, default: () => ({ name: 'Bodega de reactivos', location: '', description: '', amount: 0, shelves: [] }) })
+    @IsOptional()
+    @ValidateNested({ each: true })
+    @Type(() => ReagentStoreDto)
+    store?: ReagentStoreDto;
 
     @ApiProperty({ required: true })
     @IsString()
@@ -56,7 +96,7 @@ export class CreateReagentDto {
     @ApiProperty({ required: false, default: 0 })
     @IsNumber()
     @IsOptional()
-    amount?: number;
+    totalAmount?: number;
 
     @ApiProperty({ required: false, default: '' })
     @IsOptional()

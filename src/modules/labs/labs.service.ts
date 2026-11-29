@@ -6,6 +6,7 @@ import { CreateLabDto } from './dto/create-lab.dto.js';
 import { UpdateLabDto } from './dto/update-lab.dto.js';
 import { PaginationService } from '../../pagination/pagination.service.js';
 import { slugify } from '../../utils/string.util.js';
+import { StorageService } from '../../storage/storage.service.js';
 
 const MAX_SEARCH_LENGTH = 100;
 function sanitizeSearch(input: string): string {
@@ -22,6 +23,7 @@ export class LabsService {
         @InjectModel(Lab.name)
         private readonly labModel: Model<LabDocument>,
         private readonly paginationService: PaginationService,
+        private readonly storageService: StorageService,
     ) { }
 
     private async ensureUniqueSlug(
@@ -47,6 +49,7 @@ export class LabsService {
             name: doc.name,
             location: doc.location,
             shortDescription: doc.shortDescription,
+            shelves: doc.shelves ?? [],
             isActive: doc.isActive
         };
     }
@@ -68,7 +71,41 @@ export class LabsService {
                         whatsappNumber: o.managerId.whatsappNumber ?? '',
                     },
                 })),
+            equipments: doc.equipments ?? [],
+            supplies: doc.supplies ?? [],
         };
+    }
+
+    private isManagedUrl(url?: string): url is string {
+        if (!url) return false;
+        const publicUrl = process.env.MINIO_PUBLIC_URL || '';
+        return publicUrl.length > 0 && url.startsWith(publicUrl);
+    }
+
+    private async cleanupArrayFiles<T>(
+        oldItems: T[] = [],
+        newItems: T[] = [],
+        extract: (item: T) => (string | undefined | null)[],
+    ): Promise<void> {
+        const collect = (items: T[]): Set<string> => {
+            const acc = new Set<string>();
+            for (const item of items) {
+                for (const value of extract(item)) {
+                    if (typeof value === 'string' && value.length > 0) {
+                        acc.add(value);
+                    }
+                }
+            }
+            return acc;
+        };
+
+        const oldFiles = collect(oldItems);
+        const newFiles = collect(newItems);
+        const removed = [...oldFiles].filter(url => !newFiles.has(url));
+
+        for (const url of removed) {
+            if (this.isManagedUrl(url)) await this.storageService.deleteFile(url);
+        }
     }
 
     // ==================== ADMIN ====================
@@ -109,6 +146,20 @@ export class LabsService {
 
     async update(id: string, dto: UpdateLabDto): Promise<LabDocument> {
         const current = await this.findOne(id);
+        if (dto.equipments !== undefined) {
+            await this.cleanupArrayFiles(
+                current.equipments,
+                dto.equipments,
+                e => [e.refImage, e.technicalSpec],
+            );
+        }
+        if (dto.supplies !== undefined) {
+            await this.cleanupArrayFiles(
+                current.supplies,
+                dto.supplies,
+                s => [s.refImage],
+            );
+        }
         const payload: any = { ...dto };
         if (dto.slug) payload.slug = await this.ensureUniqueSlug(dto.slug, id);
         const doc = await this.labModel.findByIdAndUpdate(
@@ -123,6 +174,8 @@ export class LabsService {
     async remove(id: string): Promise<void> {
         const doc = await this.labModel.findByIdAndDelete(id);
         if (!doc) throw new NotFoundException('Lab not found');
+        await this.cleanupArrayFiles(doc.equipments, [], e => [e.refImage, e.technicalSpec]);
+        await this.cleanupArrayFiles(doc.supplies, [], s => [s.refImage]);
         this.logger.log(`Lab deleted: ${doc.slug}`);
     }
 

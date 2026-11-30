@@ -1,20 +1,20 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
 
-export type LabDocument = Lab & Document;
+export type BuildingDocument = Building & Document;
 
 @Schema({ _id: false })
-export class LabManager {
+export class BuildingManager {
     @Prop({ type: Types.ObjectId, ref: 'manager', required: true })
     managerId!: Types.ObjectId;
 
     @Prop({ required: true, enum: ['responsable', 'pasante'] })
     role!: 'responsable' | 'pasante';
 }
-const LabManagerSchema = SchemaFactory.createForClass(LabManager);
+const BuildingManagerSchema = SchemaFactory.createForClass(BuildingManager);
 
 @Schema({ _id: false })
-export class LabEquipment {
+export class BuildingEquipment {
     @Prop({ required: true, trim: true, type: String })
     name!: string;
 
@@ -33,10 +33,10 @@ export class LabEquipment {
     @Prop({ required: true, enum: ['Medición y volumétricos', 'Contención y mezcla', 'Soporte y sujeción', 'Calentamiento y separación', 'Seguridad y protección'] })
     type!: 'Medición y volumétricos' | 'Contención y mezcla' | 'Soporte y sujeción' | 'Calentamiento y separación' | 'Seguridad y protección';
 }
-const LabEquipmentSchema = SchemaFactory.createForClass(LabEquipment);
+const BuildingEquipmentSchema = SchemaFactory.createForClass(BuildingEquipment);
 
 @Schema({ _id: false })
-export class LabSupply {
+export class BuildingSupply {
     @Prop({ required: true, trim: true, type: String })
     name!: string;
 
@@ -52,15 +52,18 @@ export class LabSupply {
     @Prop({ required: true, enum: ['Fungibles', 'No fungibles'] })
     type!: 'Fungibles' | 'No fungibles';
 }
-const LabSupplySchema = SchemaFactory.createForClass(LabSupply);
+const BuildingSupplySchema = SchemaFactory.createForClass(BuildingSupply);
 
-@Schema({ timestamps: true, collection: 'labs' })
-export class Lab {
+@Schema({ timestamps: true, collection: 'buildings' })
+export class Building {
     @Prop({ required: true, unique: true, trim: true, type: String })
     slug!: string;
 
-    @Prop({ type: [LabManagerSchema], default: [] })
-    managers!: LabManager[]; // responsable / pasante
+    @Prop({ type: [BuildingManagerSchema], default: [] })
+    managers!: BuildingManager[]; // responsable / pasante
+
+    @Prop({ required: true, enum: ['Laboratorio', 'Bodega'] })
+    type!: 'Laboratorio' | 'Bodega';
 
     @Prop({ required: true, trim: true, type: String })
     name!: string;
@@ -74,17 +77,14 @@ export class Lab {
     @Prop({ default: '', type: String })
     description!: string;
 
-    @Prop({ type: [String], default: [] })
-    shelves!: string[];
+    @Prop({ type: [BuildingEquipmentSchema], default: [] })
+    equipments!: BuildingEquipment[];
 
-    @Prop({ type: [LabEquipmentSchema], default: [] })
-    equipments!: LabEquipment[];
-
-    @Prop({ type: [LabSupplySchema], default: [] })
-    supplies!: LabSupply[];
+    @Prop({ type: [BuildingSupplySchema], default: [] })
+    supplies!: BuildingSupply[];
 
     @Prop({ default: true, type: Boolean })
     isActive!: boolean;
 }
 
-export const LabSchema = SchemaFactory.createForClass(Lab);
+export const BuildingSchema = SchemaFactory.createForClass(Building);

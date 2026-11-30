@@ -21,44 +21,25 @@ export const TOOL_MATERIALS = [
 export type ToolMaterial = (typeof TOOL_MATERIALS)[number];
 
 @Schema({ _id: false })
-export class ToolLab {
-    @Prop({ type: Types.ObjectId, ref: 'lab', required: true })
-    labId!: Types.ObjectId;
-
-    @Prop({ default: 0, type: Number })
-    amount!: number;
-}
-const ToolLabSchema = SchemaFactory.createForClass(ToolLab);
-
-@Schema({ _id: false })
-export class ToolStore {
-    @Prop({ required: true, trim: true, type: String, default: 'Bodega de reactivos' })
-    name!: string;
-
-    @Prop({ default: '', type: String })
-    location!: string;
-
-    @Prop({ default: '', type: String })
-    description!: string;
+export class ToolBuilding {
+    @Prop({ type: Types.ObjectId, ref: 'building', required: true })
+    buildingId!: Types.ObjectId;
 
     @Prop({ default: 0, type: Number })
     amount!: number;
 
-    @Prop({ type: [String], default: [] })
-    shelves!: string[];
+    @Prop({ type: [{ type: Types.ObjectId, ref: 'shelf' }], default: [] })
+    shelfIds!: Types.ObjectId[];
 }
-const ToolStoreSchema = SchemaFactory.createForClass(ToolStore);
+const ToolBuildingSchema = SchemaFactory.createForClass(ToolBuilding);
 
 @Schema({ timestamps: true, collection: 'tools' })
 export class Tool {
     @Prop({ required: true, unique: true, trim: true, type: String })
     slug!: string;
 
-    @Prop({ type: [ToolLabSchema], default: [] })
-    labs!: ToolLab[];
-
-    @Prop({ type: ToolStoreSchema, default: () => ({ name: 'Bodega', location: '', description: '', amount: 0, shelves: [] }) })
-    store!: ToolStore;
+    @Prop({ type: [ToolBuildingSchema], default: [] })
+    buildings!: ToolBuilding[];
 
     @Prop({ required: true, trim: true, type: String })
     name!: string;

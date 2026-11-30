@@ -8,7 +8,9 @@ import {
     Param,
     Query,
     UseGuards,
-    Inject
+    Inject,
+    ParseIntPipe,
+    DefaultValuePipe
 } from '@nestjs/common';
 import { ToolsService } from './tools.service.js';
 import { CreateToolDto } from './dto/create-tool.dto.js';
@@ -29,8 +31,12 @@ export class ToolsController {
     @Public()
     @Get('public')
     @ApiOperation({ summary: 'Get all public tools' })
-    findAllPublic() {
-        return this.toolsService.findAllPublic();
+    findAllPublic(
+        @Query('search') search?: string,
+        @Query('type') type?: string,
+        @Query('material') material?: string,
+    ) {
+        return this.toolsService.findAllPublic(search, type, material);
     }
 
     @Public()
@@ -55,19 +61,13 @@ export class ToolsController {
     @ApiOperation({ summary: 'Get all tools (Admin only)' })
     @Permissions({ resource: 'tools', action: 'read' })
     findAll(
-        @Query('page') page?: string,
-        @Query('limit') limit?: string,
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit: number,
         @Query('search') search?: string,
         @Query('type') type?: string,
         @Query('material') material?: string,
     ) {
-        return this.toolsService.findAll(
-            page ? parseInt(page, 10) : 1,
-            limit ? parseInt(limit, 10) : 50,
-            search,
-            type,
-            material,
-        );
+        return this.toolsService.findAll(page, limit, search, type, material);
     }
 
     @ApiBearerAuth()

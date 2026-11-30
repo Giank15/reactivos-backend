@@ -47,9 +47,9 @@ export const MODULE_METADATA_MAP: Record<
     label: 'Etiquetas de galería',
     description: 'Catálogo administrable de etiquetas para la galería',
   },
-  labs: {
-    label: 'Labotarios',
-    description: 'Lista de los laboratorios vinculos',
+  buildings: {
+    label: 'Instalaciones',
+    description: 'Lista de las instalaciones vinculos',
   },
   managers: {
     label: 'Responsables y encargados',
@@ -58,6 +58,14 @@ export const MODULE_METADATA_MAP: Record<
   reagents: {
     label: 'Reactivos',
     description: 'Catálogo administrable de los reactivos disponibles',
+  },
+  shelves: {
+    label: 'Estantes',
+    description: 'Lista de los estantes donde se almacenan los reactivos e instrumentos',
+  },
+  tools: {
+    label: 'Instrumentos',
+    description: 'Catálogo administrable de los instrumentos disponibles',
   },
   roles: {
     label: 'Roles y Permisos',

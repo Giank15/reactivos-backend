@@ -15,44 +15,25 @@ export const REAGENT_CLASSIFICATIONS = [
 export type ReagentClassification = (typeof REAGENT_CLASSIFICATIONS)[number];
 
 @Schema({ _id: false })
-export class ReagentLab {
-    @Prop({ type: Types.ObjectId, ref: 'lab', required: true })
-    labId!: Types.ObjectId;
-
-    @Prop({ default: 0, type: Number })
-    amount!: number;
-}
-const ReagentLabSchema = SchemaFactory.createForClass(ReagentLab);
-
-@Schema({ _id: false })
-export class ReagentStore {
-    @Prop({ required: true, trim: true, type: String, default: 'Bodega de reactivos' })
-    name!: string;
-
-    @Prop({ default: '', type: String })
-    location!: string;
-
-    @Prop({ default: '', type: String })
-    description!: string;
+export class ReagentBuilding {
+    @Prop({ type: Types.ObjectId, ref: 'building', required: true })
+    buildingId!: Types.ObjectId;
 
     @Prop({ default: 0, type: Number })
     amount!: number;
 
-    @Prop({ type: [String], default: [] })
-    shelves!: string[];
+    @Prop({ type: [{ type: Types.ObjectId, ref: 'shelf' }], default: [] })
+    shelfIds!: Types.ObjectId[];
 }
-const ReagentStoreSchema = SchemaFactory.createForClass(ReagentStore);
+const ReagentBuildingSchema = SchemaFactory.createForClass(ReagentBuilding);
 
 @Schema({ timestamps: true, collection: 'reagents' })
 export class Reagent {
     @Prop({ required: true, unique: true, trim: true, type: String })
     slug!: string;
 
-    @Prop({ type: [ReagentLabSchema], default: [] })
-    labs!: ReagentLab[];
-
-    @Prop({ type: ReagentStoreSchema, default: () => ({ name: 'Bodega de reactivos', location: '', description: '', amount: 0, shelves: [] }) })
-    store!: ReagentStore;
+    @Prop({ type: [ReagentBuildingSchema], default: [] })
+    buildings!: ReagentBuilding[];
 
     @Prop({ required: true, trim: true, type: String })
     name!: string;

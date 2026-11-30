@@ -8,7 +8,9 @@ import {
     Param,
     Query,
     UseGuards,
-    Inject
+    Inject,
+    ParseIntPipe,
+    DefaultValuePipe
 } from '@nestjs/common';
 import { ManagersService } from './managers.service.js';
 import { CreateManagerDto } from './dto/create-manager.dto.js';
@@ -29,8 +31,10 @@ export class ManagersController {
     @Public()
     @Get('public')
     @ApiOperation({ summary: 'Get all public managers' })
-    findAllPublic() {
-        return this.managersService.findAllPublic();
+    findAllPublic(
+        @Query('search') search?: string,
+    ) {
+        return this.managersService.findAllPublic(search);
     }
 
     @Public()
@@ -55,15 +59,11 @@ export class ManagersController {
     @ApiOperation({ summary: 'Get all managers (Admin only)' })
     @Permissions({ resource: 'managers', action: 'read' })
     findAll(
-        @Query('page') page?: string,
-        @Query('limit') limit?: string,
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit: number,
         @Query('search') search?: string,
     ) {
-        return this.managersService.findAll(
-            page ? parseInt(page, 10) : 1,
-            limit ? parseInt(limit, 10) : 50,
-            search,
-        );
+        return this.managersService.findAll(page, limit, search);
     }
 
     @ApiBearerAuth()

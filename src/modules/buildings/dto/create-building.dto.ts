@@ -12,7 +12,7 @@ import {
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
-class LabManagerDto {
+class BuildingManagerDto {
     @ApiProperty({ required: true })
     @IsMongoId({ message: 'managerId must be a valid MongoDB ObjectId' })
     managerId!: string;
@@ -22,7 +22,7 @@ class LabManagerDto {
     role!: 'responsable' | 'pasante';
 }
 
-class LabEquipmentDto {
+class BuildingEquipmentDto {
     @ApiProperty({ required: true })
     @IsString()
     @IsNotEmpty()
@@ -53,7 +53,7 @@ class LabEquipmentDto {
     type!: 'Medición y volumétricos' | 'Contención y mezcla' | 'Soporte y sujeción' | 'Calentamiento y separación' | 'Seguridad y protección';
 }
 
-class LabSupplyDto {
+class BuildingSupplyDto {
     @ApiProperty({ required: true })
     @IsString()
     @IsNotEmpty()
@@ -79,18 +79,22 @@ class LabSupplyDto {
     type!: 'Fungibles' | 'No fungibles';
 }
 
-export class CreateLabDto {
+export class CreateBuildingDto {
     @ApiProperty({ required: true, uniqueItems: true })
     @IsOptional()
     @IsString()
     slug?: string;
 
-    @ApiProperty({ required: false, type: [LabManagerDto], default: [] })
+    @ApiProperty({ required: false, type: [BuildingManagerDto], default: [] })
     @IsOptional()
     @IsArray()
     @ValidateNested({ each: true })
-    @Type(() => LabManagerDto)
-    managers?: LabManagerDto[];
+    @Type(() => BuildingManagerDto)
+    managers?: BuildingManagerDto[];
+
+    @ApiProperty({ required: true, enum: ['Laboratorio', 'Bodega'] })
+    @IsIn(['Laboratorio', 'Bodega'])
+    type!: 'Laboratorio' | 'Bodega';
 
     @ApiProperty({ required: true })
     @IsString()
@@ -112,25 +116,19 @@ export class CreateLabDto {
     @IsString()
     description?: string;
 
-    @ApiProperty({ required: false, default: [], type: [String] })
-    @IsOptional()
-    @IsArray()
-    @IsString({ each: true })
-    shelves?: string[];
-
-    @ApiProperty({ required: false, type: [LabEquipmentDto], default: [] })
+    @ApiProperty({ required: false, type: [BuildingEquipmentDto], default: [] })
     @IsOptional()
     @IsArray()
     @ValidateNested({ each: true })
-    @Type(() => LabEquipmentDto)
-    equipments?: LabEquipmentDto[];
+    @Type(() => BuildingEquipmentDto)
+    equipments?: BuildingEquipmentDto[];
 
-    @ApiProperty({ required: false, type: [LabSupplyDto], default: [] })
+    @ApiProperty({ required: false, type: [BuildingSupplyDto], default: [] })
     @IsOptional()
     @IsArray()
     @ValidateNested({ each: true })
-    @Type(() => LabSupplyDto)
-    supplies?: LabSupplyDto[];
+    @Type(() => BuildingSupplyDto)
+    supplies?: BuildingSupplyDto[];
 
     @ApiProperty({ required: false, default: true })
     @IsOptional()

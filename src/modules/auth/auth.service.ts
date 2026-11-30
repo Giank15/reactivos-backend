@@ -26,6 +26,7 @@ import {
   AuthUserView,
   JwtPayload,
   RefreshTokenPayload,
+  RoleDetail,
 } from '../../types/auth.types.js';
 
 /**
@@ -108,6 +109,11 @@ export class AuthService {
       });
     }
 
+    // Mongoose añade `_id` al documento en runtime, pero la clase `Role` no lo
+    // declara. Casteamos localmente para acceder sin `as any` (que además
+    // desactivaría el chequeo de tipos en `create`).
+    const role = roleDoc as typeof roleDoc & { _id: Types.ObjectId };
+
     const hashedPassword = await this.hashService.hash(dto.password);
 
     const user = await this.userModel.create({
@@ -115,18 +121,28 @@ export class AuthService {
       password: hashedPassword,
       firstName: dto.firstName,
       lastName: dto.lastName,
-      role: (roleDoc as any)._id,
+      role: role._id,
     });
 
     this.logger.log(`register ok user=${user.email}`);
 
-    // roleDoc ya está en memoria; construimos el RoleRef sin re-query.
+    // role ya está en memoria; construimos la vista sin re-query.
     return {
       id: user._id.toString(),
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
-      role: roleDoc.name,
+      role: role.name,
+      roleDetail: {
+        _id: role._id.toString(),
+        name: role.name,
+        description: role.description,
+        permissions: (role.permissions ?? []).map((p) => ({
+          resource: p.resource,
+          actions: p.actions,
+        })),
+        isSystem: role.isSystem,
+      },
       requiresPasswordChange: user.requiresPasswordChange,
     };
   }
@@ -409,6 +425,42 @@ export class AuthService {
     throw new Error('User role not populated — apply .populate("role")');
   }
 
+  /**
+   * Extrae el detalle del rol poblado, incluyendo permisos. Elimina el `_id`
+   * de los subdocumentos de permiso (el schema `Permission` no tiene
+   * `_id: false`, así que Mongoose los persiste; no los queremos en la sesión).
+   */
+  private resolveRoleDetail(role: unknown): RoleDetail {
+    if (!role) {
+      throw new Error('User role not resolved — apply .populate("role")');
+    }
+    if (
+      typeof role === 'object' &&
+      role !== null &&
+      'name' in role &&
+      '_id' in role
+    ) {
+      const r = role as {
+        _id: Types.ObjectId;
+        name: string;
+        description?: string;
+        permissions?: Array<{ resource: string; actions: string[] }>;
+        isSystem?: boolean;
+      };
+      return {
+        _id: r._id.toString(),
+        name: r.name,
+        description: r.description,
+        permissions: (r.permissions ?? []).map((p) => ({
+          resource: p.resource,
+          actions: p.actions,
+        })),
+        isSystem: r.isSystem,
+      };
+    }
+    throw new Error('User role not populated — apply .populate("role")');
+  }
+
   private toUserView(user: {
     _id: Types.ObjectId;
     email: string;
@@ -423,6 +475,7 @@ export class AuthService {
       firstName: user.firstName,
       lastName: user.lastName,
       role: this.resolveRoleName(user.role),
+      roleDetail: this.resolveRoleDetail(user.role),
       requiresPasswordChange: user.requiresPasswordChange,
     };
   }

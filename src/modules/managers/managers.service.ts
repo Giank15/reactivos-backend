@@ -90,7 +90,7 @@ export class ManagersService {
         }
         const query = this.managerModel
             .find(filter)
-            .sort({ date: 1 });
+            .sort({ name: 1 });
         const countQuery = this.managerModel.countDocuments(filter);
         return this.paginationService.paginate<ManagerDocument>(
             query,
@@ -145,10 +145,8 @@ export class ManagersService {
 
     // ==================== PUBLIC ====================
 
-    async findAllPublic(type?: string, featured?: boolean, search?: string) {
+    async findAllPublic(search?: string) {
         const filter: any = { isActive: true };
-        if (type && type !== 'todos') filter.type = type;
-        if (featured !== undefined) filter.featured = featured;
         if (search) {
             const safe = sanitizeSearch(search);
             filter.$or = [
@@ -156,7 +154,7 @@ export class ManagersService {
                 { description: { $regex: safe, $options: 'i' } },
             ];
         }
-        const docs = await this.managerModel.find(filter).sort({ date: 1 }).lean();
+        const docs = await this.managerModel.find(filter).sort({ name: 1 }).lean();
         return docs.map((d) => this.toPublic(d));
     }
 

@@ -20,6 +20,19 @@ export interface RefreshTokenPayload {
  * Nota: `id` (no `sub`) — el strategy hace el mapeo `sub → id`.
  * Este es el tipo que consume `@CurrentUser()` y los servicios.
  */
+export interface Permission {
+    resource: string;
+    actions: string[];
+}
+
+export interface RoleDetail {
+    _id: string;
+    name: string;
+    description?: string;
+    permissions: Permission[];
+    isSystem?: boolean;
+}
+
 export interface AuthUser {
     id: string;
     email: string;
@@ -38,6 +51,7 @@ export interface AuthUserView {
     firstName: string;
     lastName: string;
     role: string;
+    roleDetail: RoleDetail;
     requiresPasswordChange: boolean;
 }
 

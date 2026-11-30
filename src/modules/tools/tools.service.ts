@@ -4,6 +4,8 @@ import { Model, Types } from 'mongoose';
 import { Tool, ToolDocument } from './schemas/tool.schema.js';
 import { CreateToolDto } from './dto/create-tool.dto.js';
 import { UpdateToolDto } from './dto/update-tool.dto.js';
+import { Building, BuildingDocument } from '../buildings/schemas/building.schema.js';
+import { Shelf, ShelfDocument } from '../shelves/schemas/shelf.schema.js';
 import { PaginationService } from '../../pagination/pagination.service.js';
 import { slugify } from '../../utils/string.util.js';
 import { StorageService } from '../../storage/storage.service.js';
@@ -22,6 +24,10 @@ export class ToolsService {
     constructor(
         @InjectModel(Tool.name)
         private readonly toolModel: Model<ToolDocument>,
+        @InjectModel(Shelf.name)
+        private readonly shelfModel: Model<ShelfDocument>,
+        @InjectModel(Building.name)
+        private readonly buildingModel: Model<BuildingDocument>,
         private readonly paginationService: PaginationService,
         private readonly storageService: StorageService,
     ) { }
@@ -66,18 +72,28 @@ export class ToolsService {
             description: doc.description,
             technicalSpec: doc.technicalSpec,
             certificateImage: doc.certificateImage,
-            store: doc.store ?? [],
-            labs: (doc.labs ?? [])
-                // Filtro defensivo: si un laboratorio fue borrado, su populate
-                // devuelve null — la excluimos en vez de romper el detalle del Tool.
-                .filter((o: any) => o.labId)
+            buildings: (doc.buildings ?? [])
+                // Filtro defensivo: si un building fue borrado, su populate
+                // devuelve null — la excluimos en vez de romper el detalle.
+                .filter((o: any) => o.buildingId)
                 .map((o: any) => ({
-                    lab: {
-                        slug: o.labId.slug,
-                        name: o.labId.name,
-                        location: o.labId.location,
-                        shelves: o.labId.shelves ?? [],
+                    building: {
+                        slug: o.buildingId.slug,
+                        type: o.buildingId.type,
+                        name: o.buildingId.name,
+                        location: o.buildingId.location,
                     },
+                    amount: o.amount ?? 0,
+                    // Nuevo: shelves resueltos. Filtro defensivo por si un shelf
+                    // fue borrado entre el populate y la serialización (o si el
+                    // cascade del delete falló). shelfIds vacío = reactivo en el
+                    // building pero pendiente de ubicar.
+                    shelves: (o.shelfIds ?? [])
+                        .filter((s: any) => s)
+                        .map((s: any) => ({
+                            _id: s._id.toString(),
+                            name: s.name,
+                        })),
                 })),
         };
     }
@@ -88,23 +104,52 @@ export class ToolsService {
         return publicUrl.length > 0 && url.startsWith(publicUrl);
     }
 
-    private extractImageUrls(
-        items: Array<Record<string, any>> = [],
-        imageFields: string[] = ['image'],
-    ): string[] {
-        const urls: string[] = [];
-        for (const item of items) {
-            for (const field of imageFields) {
-                const url = item[field];
-                if (this.isManagedUrl(url)) urls.push(url);
+    private async validateReagentBuildings(
+        buildings: Array<{ buildingId: string | Types.ObjectId; shelfIds?: (string | Types.ObjectId)[] }>,
+    ): Promise<void> {
+        if (!buildings?.length) return;
+
+        const buildingIds = [...new Set(buildings.map(b => b.buildingId.toString()))];
+        const buildingDocs = await this.buildingModel
+            .find({ _id: { $in: buildingIds.map(id => new Types.ObjectId(id)) } })
+            .lean();
+        const byId = new Map(buildingDocs.map(b => [b._id.toString(), b]));
+
+        const allShelfIds = [...new Set(
+            buildings.flatMap(b => (b.shelfIds ?? []).map(s => s.toString())),
+        )];
+        const shelves = allShelfIds.length
+            ? await this.shelfModel
+                .find({ _id: { $in: allShelfIds.map(id => new Types.ObjectId(id)) } })
+                .lean()
+            : [];
+        const shelvesById = new Map(shelves.map(s => [s._id.toString(), s]));
+
+        for (const entry of buildings) {
+            const bId = entry.buildingId.toString();
+            if (!byId.has(bId)) {
+                throw new NotFoundException(`Building ${bId} not found`);
+            }
+            for (const sId of (entry.shelfIds ?? []).map(s => s.toString())) {
+                const shelf = shelvesById.get(sId);
+                if (!shelf) {
+                    throw new BadRequestException(`Shelf ${sId} not found`);
+                }
+                if (shelf.buildingId.toString() !== bId) {
+                    throw new BadRequestException(
+                        `Shelf ${sId} does not belong to building ${bId}`,
+                    );
+                }
             }
         }
-        return urls;
     }
 
     // ==================== ADMIN ====================
 
     async create(dto: CreateToolDto): Promise<ToolDocument> {
+        if (dto.buildings?.length) {
+            await this.validateReagentBuildings(dto.buildings);
+        }
         const slug = await this.ensureUniqueSlug(dto.slug || dto.name);
         const created = await this.toolModel.create({ ...dto, slug });
         this.logger.log(`Tool created: ${created.slug}`);
@@ -120,7 +165,7 @@ export class ToolsService {
         if (material) filter.material = material;
         const query = this.toolModel
             .find(filter)
-            .sort({ date: 1 });
+            .sort({ name: 1 });
         const countQuery = this.toolModel.countDocuments(filter);
         return this.paginationService.paginate<ToolDocument>(
             query,
@@ -136,11 +181,16 @@ export class ToolsService {
         }
         const doc = await this.toolModel
             .findById(id)
+            .populate('buildings.buildingId')
+            .populate('buildings.shelfIds');
         if (!doc) throw new NotFoundException('Tool not found');
         return doc;
     }
 
     async update(id: string, dto: UpdateToolDto): Promise<ToolDocument> {
+        if (dto.buildings !== undefined && dto.buildings.length > 0) {
+            await this.validateReagentBuildings(dto.buildings);
+        }
         const current = await this.findOne(id);
         if (dto.refImage !== undefined) {
             if (current.refImage && current.refImage !== (dto.refImage ?? current.refImage) && this.isManagedUrl(current.refImage)) {
@@ -190,13 +240,15 @@ export class ToolsService {
         }
         if (type) filter.type = type;
         if (material) filter.material = material;
-        const docs = await this.toolModel.find(filter).sort({ date: 1 }).lean();
+        const docs = await this.toolModel.find(filter).sort({ name: 1 }).lean();
         return docs.map((d) => this.toPublic(d));
     }
 
     async findOnePublic(slug: string) {
         const doc = await this.toolModel
             .findOne({ slug, isActive: true })
+            .populate('buildings.buildingId')
+            .populate('buildings.shelfIds')
             .lean();
         if (!doc) throw new NotFoundException('Tool not found');
         return this.toPublicDetail(doc);

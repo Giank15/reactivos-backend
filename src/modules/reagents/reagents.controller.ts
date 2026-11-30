@@ -8,7 +8,9 @@ import {
     Param,
     Query,
     UseGuards,
-    Inject
+    Inject,
+    ParseIntPipe,
+    DefaultValuePipe
 } from '@nestjs/common';
 import { ReagentsService } from './reagents.service.js';
 import { CreateReagentDto } from './dto/create-reagent.dto.js';
@@ -29,8 +31,11 @@ export class ReagentsController {
     @Public()
     @Get('public')
     @ApiOperation({ summary: 'Get all public reagents' })
-    findAllPublic() {
-        return this.reagentsService.findAllPublic();
+    findAllPublic(
+        @Query('search') search?: string,
+        @Query('classification') classification?: string,
+    ) {
+        return this.reagentsService.findAllPublic(search, classification);
     }
 
     @Public()
@@ -55,17 +60,12 @@ export class ReagentsController {
     @ApiOperation({ summary: 'Get all reagents (Admin only)' })
     @Permissions({ resource: 'reagents', action: 'read' })
     findAll(
-        @Query('page') page?: string,
-        @Query('limit') limit?: string,
+        @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
+        @Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit: number,
         @Query('search') search?: string,
         @Query('classification') classification?: string,
     ) {
-        return this.reagentsService.findAll(
-            page ? parseInt(page, 10) : 1,
-            limit ? parseInt(limit, 10) : 50,
-            search,
-            classification,
-        );
+        return this.reagentsService.findAll(page, limit, search, classification);
     }
 
     @ApiBearerAuth()

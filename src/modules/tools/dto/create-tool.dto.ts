@@ -18,43 +18,21 @@ import {
     ToolMaterial
 } from '../schemas/tool.schema.js';
 
-class ToolLabDto {
+class ToolBuildingDto {
     @ApiProperty({ required: true })
-    @IsMongoId({ message: 'LabId must be a valid MongoDB ObjectId' })
-    labId!: string;
-
-    @ApiProperty({ required: false, default: 0 })
-    @IsNumber()
-    @IsOptional()
-    amount?: number;
-}
-
-class ToolStoreDto {
-    @ApiProperty({ required: true })
-    @IsString()
-    @IsNotEmpty()
-    name!: string;
-
-    @ApiProperty({ required: false, default: '' })
-    @IsOptional()
-    @IsString()
-    location?: string;
-
-    @ApiProperty({ required: false, default: '' })
-    @IsOptional()
-    @IsString()
-    description?: string;
+    @IsMongoId({ message: 'buildingId must be a valid MongoDB ObjectId' })
+    buildingId!: string;
 
     @ApiProperty({ required: false, default: 0 })
     @IsNumber()
     @IsOptional()
     amount?: number;
 
-    @ApiProperty({ required: false, default: [], type: [String] })
+    @ApiProperty({ required: false, default: [] })
+    @IsMongoId({ message: 'BuildingId must be a valid MongoDB ObjectId' })
     @IsOptional()
     @IsArray()
-    @IsString({ each: true })
-    shelves?: string[];
+    shelfIds!: string[];
 }
 
 export class CreateToolDto {
@@ -63,18 +41,12 @@ export class CreateToolDto {
     @IsString()
     slug?: string;
 
-    @ApiProperty({ required: false, type: [ToolLabDto], default: [] })
+    @ApiProperty({ required: false, type: [ToolBuildingDto], default: [] })
     @IsOptional()
     @IsArray()
     @ValidateNested({ each: true })
-    @Type(() => ToolLabDto)
-    labs?: ToolLabDto[];
-
-    @ApiProperty({ required: false, type: ToolStoreDto, default: () => ({ name: 'Bodega de reactivos', location: '', description: '', amount: 0, shelves: [] }) })
-    @IsOptional()
-    @ValidateNested({ each: true })
-    @Type(() => ToolStoreDto)
-    store?: ToolStoreDto;
+    @Type(() => ToolBuildingDto)
+    buildings?: ToolBuildingDto[];
 
     @ApiProperty({ required: true })
     @IsString()

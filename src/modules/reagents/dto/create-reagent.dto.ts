@@ -30,7 +30,7 @@ class ReagentBuildingDto {
     @IsMongoId({ message: 'BuildingId must be a valid MongoDB ObjectId' })
     @IsOptional()
     @IsArray()
-    shelfIds!: string[];
+    shelfIds?: string[];
 }
 
 export class CreateReagentDto {

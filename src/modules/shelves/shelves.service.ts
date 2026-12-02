@@ -58,8 +58,8 @@ export class ShelvesService {
         const b = doc.buildingId && typeof doc.buildingId === 'object'
             ? {
                 slug: doc.buildingId.slug,
-                name: doc.buildingId.name,
                 type: doc.buildingId.type,
+                name: doc.buildingId.name,
                 location: doc.buildingId.location,
             }
             : null;
@@ -134,6 +134,7 @@ export class ShelvesService {
 
         const query = this.shelfModel
             .find(filter)
+            .populate('buildingId', 'name location')
             .sort({ name: 1 });      // ← ver nota abajo
 
         const countQuery = this.shelfModel.countDocuments(filter);

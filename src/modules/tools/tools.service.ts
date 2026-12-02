@@ -92,6 +92,7 @@ export class ToolsService {
                         .filter((s: any) => s)
                         .map((s: any) => ({
                             _id: s._id.toString(),
+                            buildingId: s.buildingId,
                             name: s.name,
                         })),
                 })),

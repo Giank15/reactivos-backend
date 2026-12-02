@@ -32,7 +32,7 @@ class ToolBuildingDto {
     @IsMongoId({ message: 'BuildingId must be a valid MongoDB ObjectId' })
     @IsOptional()
     @IsArray()
-    shelfIds!: string[];
+    shelfIds?: string[];
 }
 
 export class CreateToolDto {

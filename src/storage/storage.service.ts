@@ -11,7 +11,7 @@ import { randomUUID } from 'crypto';
 
 /** MIME → extensión. La extensión se deriva de aquí, nunca del nombre del cliente. */
 const SAFE_EXT: Record<string, string> = {
-  'doc/pdf': 'pdf',
+  'application/pdf': 'pdf',
   'image/jpeg': 'jpg',
   'image/png': 'png',
   'image/webp': 'webp',

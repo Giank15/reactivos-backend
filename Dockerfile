@@ -35,5 +35,8 @@ RUN pnpm install --prod --frozen-lockfile
 # 4. Copiamos el código ya compilado desde la etapa 'builder'
 COPY --from=builder /app/dist ./dist
 
+# 5. ¡AQUÍ ESTÁ EL FIX! Copiamos la carpeta public si existe
+COPY --from=builder /app/public ./public
+
 EXPOSE 4000
 CMD ["node", "dist/main"]

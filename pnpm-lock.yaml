@@ -72,6 +72,9 @@ importers:
       minio:
         specifier: ^8.0.7
         version: 8.0.7
+      mongoose:
+        specifier: ^9.13.1
+        version: 9.13.1
       ms:
         specifier: ^2.1.3
         version: 2.1.3

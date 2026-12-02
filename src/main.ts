@@ -126,7 +126,7 @@ async function bootstrap() {
   app.getHttpAdapter().getInstance().disable('x-powered-by');
 
   const port = process.env.PORT || 4000;
-  await app.listen(port);
+  await app.listen(port, '0.0.0.0');
 
   logger.log(`🚀 Server running on http://localhost:${port}/api`);
   logger.log(`🏥 Health check: http://localhost:${port}/api/health`);

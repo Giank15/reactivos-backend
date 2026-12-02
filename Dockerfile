@@ -20,6 +20,6 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/package.json ./
 
-EXPOSE 3000
+EXPOSE 4000
 # Comando para iniciar la API (asegúrate de que coincida con tu script de start:prod)
 CMD ["node", "dist/main"]

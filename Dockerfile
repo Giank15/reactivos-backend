@@ -2,22 +2,18 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 
-# 1. Habilitar corepack y fijar la versión de pnpm (ajústala a la que uses localmente)
+# Fijamos la versión de pnpm (cambia 10.0.0 por tu versión local)
 RUN corepack enable
 RUN corepack prepare pnpm@12.16.1 --activate 
 
-# 2. Copiar archivos de configuración y dependencias
-#    ¡AQUÍ ESTÁ EL FIX! Añadimos pnpm-workspace.yaml
+# Copiamos los archivos necesarios (incluyendo el workspace para los overrides)
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# (Si tienes un archivo .npmrc, añádelo también a la línea de arriba)
 
-# 3. Instalar dependencias (usando el lockfile que ya está correcto)
+# Instalamos TODAS las dependencias
 RUN pnpm install --frozen-lockfile
 
-# 4. Copiar el resto del código
+# Copiamos el código y compilamos
 COPY . .
-
-# 5. Compilar
 RUN pnpm build
 
 # --- Etapa 2: Producción ---
@@ -25,12 +21,19 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
-# Copiar solo lo necesario desde la etapa de construcción
-COPY --from=builder /app/node_modules ./node_modules
+# 1. Volvemos a habilitar pnpm en la etapa final
+RUN corepack enable
+RUN corepack prepare pnpm@12.16.1 --activate 
+
+# 2. Copiamos SOLO los archivos de configuración
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# 3. Instalamos SOLO las dependencias de producción (--prod)
+#    Esto creará un node_modules limpio y funcional dentro de esta etapa
+RUN pnpm install --prod --frozen-lockfile
+
+# 4. Copiamos el código ya compilado desde la etapa 'builder'
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/package.json ./
-# Si usas workspace y lo necesitas en runtime, también deberías copiarlo aquí:
-# COPY --from=builder /app/pnpm-workspace.yaml ./
 
 EXPOSE 4000
 CMD ["node", "dist/main"]

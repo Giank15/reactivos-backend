@@ -1,5 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { Building } from '../../buildings/schemas/building.schema.js';
+import { Shelf } from '../../shelves/schemas/shelf.schema.js';
 
 export type ToolDocument = Tool & Document;
 
@@ -22,13 +24,13 @@ export type ToolMaterial = (typeof TOOL_MATERIALS)[number];
 
 @Schema({ _id: false })
 export class ToolBuilding {
-    @Prop({ type: Types.ObjectId, ref: 'building', required: true })
+    @Prop({ type: Types.ObjectId, ref: Building.name, required: true })
     buildingId!: Types.ObjectId;
 
     @Prop({ default: 0, type: Number })
     amount!: number;
 
-    @Prop({ type: [{ type: Types.ObjectId, ref: 'shelf' }], default: [] })
+    @Prop({ type: [{ type: Types.ObjectId, ref: Shelf.name }], default: [] })
     shelfIds!: Types.ObjectId[];
 }
 const ToolBuildingSchema = SchemaFactory.createForClass(ToolBuilding);

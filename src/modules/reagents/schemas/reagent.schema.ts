@@ -1,5 +1,7 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { Building } from '../../buildings/schemas/building.schema.js';
+import { Shelf } from '../../shelves/schemas/shelf.schema.js';
 
 export type ReagentDocument = Reagent & Document;
 
@@ -16,13 +18,13 @@ export type ReagentClassification = (typeof REAGENT_CLASSIFICATIONS)[number];
 
 @Schema({ _id: false })
 export class ReagentBuilding {
-    @Prop({ type: Types.ObjectId, ref: 'building', required: true })
+    @Prop({ type: Types.ObjectId, ref: Building.name, required: true })
     buildingId!: Types.ObjectId;
 
     @Prop({ default: 0, type: Number })
     amount!: number;
 
-    @Prop({ type: [{ type: Types.ObjectId, ref: 'shelf' }], default: [] })
+    @Prop({ type: [{ type: Types.ObjectId, ref: Shelf.name }], default: [] })
     shelfIds!: Types.ObjectId[];
 }
 const ReagentBuildingSchema = SchemaFactory.createForClass(ReagentBuilding);

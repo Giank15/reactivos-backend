@@ -1,5 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { Building } from '../../buildings/schemas/building.schema.js';
 
 export type ShelfDocument = Shelf & Document;
 
@@ -8,7 +9,7 @@ export class Shelf {
     @Prop({ required: true, unique: true, trim: true, type: String })
     slug!: string;
 
-    @Prop({ type: Types.ObjectId, ref: 'building', required: true })
+    @Prop({ type: Types.ObjectId, ref: Building.name, required: true })
     buildingId!: Types.ObjectId;
 
     @Prop({ required: true, trim: true, type: String })

@@ -1,11 +1,12 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document, Types } from 'mongoose';
+import { Manager } from '../../managers/schemas/manager.schema.js';
 
 export type BuildingDocument = Building & Document;
 
 @Schema({ _id: false })
 export class BuildingManager {
-    @Prop({ type: Types.ObjectId, ref: 'manager', required: true })
+    @Prop({ type: Types.ObjectId, ref: Manager.name, required: true })
     managerId!: Types.ObjectId;
 
     @Prop({ required: true, enum: ['responsable', 'pasante'] })

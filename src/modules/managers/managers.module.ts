@@ -18,6 +18,6 @@ import { LeadsModule } from '../leads/leads.module.js';
     ],
     controllers: [ManagersController],
     providers: [ManagersService],
-    exports: [ManagersService],
+    exports: [ManagersService, MongooseModule],
 })
 export class ManagersModule { }

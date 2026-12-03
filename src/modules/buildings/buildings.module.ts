@@ -20,6 +20,6 @@ import { ManagersModule } from '../managers/managers.module.js';
     ],
     controllers: [BuildingsController],
     providers: [BuildingsService],
-    exports: [BuildingsService],
+    exports: [BuildingsService, MongooseModule],
 })
 export class BuildingsModule { }

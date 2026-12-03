@@ -20,6 +20,6 @@ import { Building, BuildingSchema } from '../buildings/schemas/building.schema.j
     ],
     controllers: [ShelvesController],
     providers: [ShelvesService],
-    exports: [ShelvesService],
+    exports: [ShelvesService, MongooseModule],
 })
 export class ShelvesModule { }

@@ -89,22 +89,17 @@ export class AuthController {
 
   @ApiBearerAuth()
   @Post('logout')
-  @ApiOperation({ summary: 'POst an users logout' })
+  @ApiOperation({ summary: 'Post an users logout' })
   @HttpCode(HttpStatus.OK)
   async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const refreshToken = req.cookies?.refresh_token;
     await this.authService.logout(refreshToken);
 
-    const isProduction = process.env.NODE_ENV === 'production';
-    const domain =
-      isProduction && process.env.COOKIE_DOMAIN
-        ? process.env.COOKIE_DOMAIN
-        : undefined;
     const cookieOptions = {
       httpOnly: true,
-      secure: isProduction,
-      sameSite: (isProduction ? 'lax' : 'strict') as 'lax' | 'strict',
-      domain,
+      secure: true, // 👈 Cambiado a true
+      sameSite: 'none' as const, // 👈 Cambiado a 'none'
+      domain: process.env.COOKIE_DOMAIN, // Tu dominio base, ej: '.tudominio.com'
       path: '/',
     };
 
@@ -152,29 +147,22 @@ export class AuthController {
     accessToken: string,
     refreshToken: string,
   ) {
-    const isProduction = process.env.NODE_ENV === 'production';
-
-    const domain =
-      isProduction && process.env.COOKIE_DOMAIN
-        ? process.env.COOKIE_DOMAIN
-        : undefined;
+    const cookieOptions = {
+      httpOnly: true,
+      secure: true,             // 👈 Obligatorio si sameSite es 'none'
+      sameSite: 'none' as const, // 👈 Permite peticiones Cross-Origin
+      domain: process.env.COOKIE_DOMAIN, // 👈 Asegúrate de tener esto en Coolify
+      path: '/',
+    };
 
     res.cookie('access_token', accessToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'lax' : 'strict',
-      domain,
+      ...cookieOptions,
       maxAge: this.tokenService.getAccessMaxAgeMs(),
-      path: '/',
     });
 
     res.cookie('refresh_token', refreshToken, {
-      httpOnly: true,
-      secure: isProduction,
-      sameSite: isProduction ? 'lax' : 'strict',
-      domain,
+      ...cookieOptions,
       maxAge: this.tokenService.getRefreshMaxAgeMs(),
-      path: '/',
     });
   }
 }

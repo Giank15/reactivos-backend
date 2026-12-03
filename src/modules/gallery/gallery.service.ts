@@ -48,10 +48,10 @@ export class GalleryService {
     };
   }
 
-  private isManagedUrl(url?: string): url is string {
-    if (!url) return false;
-    const publicUrl = process.env.MINIO_PUBLIC_URL || '';
-    return publicUrl.length > 0 && url.startsWith(publicUrl);
+  private async deleteManaged(url?: string | null): Promise<void> {
+    if (url && this.storageService.isManagedUrl(url)) {
+      await this.storageService.deleteFile(url);
+    }
   }
 
   // ==================== ADMIN ====================
@@ -97,9 +97,6 @@ export class GalleryService {
     if (dto.label !== undefined) {
       await this.galleryLabelsService.ensureLabelExists(dto.label);
     }
-    if (dto.image && dto.image !== current.image && this.isManagedUrl(current.image)) {
-      await this.storageService.deleteFile(current.image);
-    }
     const payload: any = { ...dto };
     if (dto.slug) payload.slug = await this.ensureUniqueSlug(dto.slug, id);
     const doc = await this.galleryModel.findByIdAndUpdate(
@@ -108,13 +105,16 @@ export class GalleryService {
       { new: true, runValidators: true },
     );
     if (!doc) throw new NotFoundException('Gallery entry not found');
+    if (dto.image !== undefined && current.image !== dto.image) {
+      await this.deleteManaged(current.image);
+    }
     return doc;
   }
 
   async remove(id: string): Promise<void> {
     const doc = await this.galleryModel.findByIdAndDelete(id);
     if (!doc) throw new NotFoundException('Gallery entry not found');
-    if (this.isManagedUrl(doc.image)) await this.storageService.deleteFile(doc.image);
+    await this.deleteManaged(doc.image);
     this.logger.log(`Gallery entry deleted: ${doc.slug}`);
     // NOTA: no eliminamos referencias en Event.gallery[] automáticamente.
     // Ver comentario más abajo — es una decisión pendiente de confirmar.

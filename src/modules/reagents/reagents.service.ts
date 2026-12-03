@@ -97,10 +97,10 @@ export class ReagentsService {
         };
     }
 
-    private isManagedUrl(url?: string): url is string {
-        if (!url) return false;
-        const publicUrl = process.env.MINIO_PUBLIC_URL || '';
-        return publicUrl.length > 0 && url.startsWith(publicUrl);
+    private async deleteManaged(url?: string | null): Promise<void> {
+        if (url && this.storageService.isManagedUrl(url)) {
+            await this.storageService.deleteFile(url);
+        }
     }
 
     private async validateReagentBuildings(
@@ -190,32 +190,32 @@ export class ReagentsService {
             await this.validateReagentBuildings(dto.buildings);
         }
         const current = await this.findOne(id);
-        if (dto.refImage !== undefined) {
-            if (current.refImage && current.refImage !== (dto.refImage ?? current.refImage) && this.isManagedUrl(current.refImage)) {
-                await this.storageService.deleteFile(current.refImage);
-            }
-        }
-        if (dto.technicalSpec !== undefined) {
-            if (current.technicalSpec && current.technicalSpec !== (dto.technicalSpec ?? current.technicalSpec) && this.isManagedUrl(current.technicalSpec)) {
-                await this.storageService.deleteFile(current.technicalSpec);
-            }
-        }
+
         const payload: any = { ...dto };
         if (dto.slug) payload.slug = await this.ensureUniqueSlug(dto.slug, id);
+
         const doc = await this.reagentModel.findByIdAndUpdate(
             id,
             { $set: payload },
             { new: true, runValidators: true },
         );
         if (!doc) throw new NotFoundException('Reagent not found');
+
+        // Solo tras confirmar el update se borran los archivos reemplazados o quitados.
+        if (dto.refImage !== undefined && current.refImage !== dto.refImage) {
+            await this.deleteManaged(current.refImage);
+        }
+        if (dto.technicalSpec !== undefined && current.technicalSpec !== dto.technicalSpec) {
+            await this.deleteManaged(current.technicalSpec);
+        }
         return doc;
     }
 
     async remove(id: string): Promise<void> {
         const doc = await this.reagentModel.findByIdAndDelete(id);
         if (!doc) throw new NotFoundException('Reagent not found');
-        if (this.isManagedUrl(doc.refImage)) await this.storageService.deleteFile(doc.refImage);
-        if (this.isManagedUrl(doc.technicalSpec)) await this.storageService.deleteFile(doc.technicalSpec);
+        await this.deleteManaged(doc.refImage);
+        await this.deleteManaged(doc.technicalSpec);
         this.logger.log(`Reagent deleted: ${doc.slug}`);
     }
 

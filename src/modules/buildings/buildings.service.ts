@@ -82,7 +82,7 @@ export class BuildingsService {
 
     private isManagedUrl(url?: string): url is string {
         if (!url) return false;
-        const publicUrl = process.env.MINIO_PUBLIC_URL || '';
+        const publicUrl = process.env.SILO_PUBLIC_URL || '';
         return publicUrl.length > 0 && url.startsWith(publicUrl);
     }
 
@@ -108,7 +108,9 @@ export class BuildingsService {
         const removed = [...oldFiles].filter(url => !newFiles.has(url));
 
         for (const url of removed) {
-            if (this.isManagedUrl(url)) await this.storageService.deleteFile(url);
+            if (this.storageService.isManagedUrl(url)) {
+                await this.storageService.deleteFile(url);
+            }
         }
     }
 
@@ -177,28 +179,24 @@ export class BuildingsService {
             await this.validateBuildingManagers(dto.managers);
         }
         const current = await this.findOne(id);
-        if (dto.equipments !== undefined) {
-            await this.cleanupArrayFiles(
-                current.equipments,
-                dto.equipments,
-                e => [e.refImage, e.technicalSpec],
-            );
-        }
-        if (dto.supplies !== undefined) {
-            await this.cleanupArrayFiles(
-                current.supplies,
-                dto.supplies,
-                s => [s.refImage],
-            );
-        }
+
         const payload: any = { ...dto };
         if (dto.slug) payload.slug = await this.ensureUniqueSlug(dto.slug, id);
+
         const doc = await this.buildingModel.findByIdAndUpdate(
             id,
             { $set: payload },
             { new: true, runValidators: true },
         );
         if (!doc) throw new NotFoundException('Building not found');
+
+        // Solo tras confirmar el update se borran los archivos que ya no se referencian.
+        if (dto.equipments !== undefined) {
+            await this.cleanupArrayFiles(current.equipments, dto.equipments, e => [e.refImage, e.technicalSpec]);
+        }
+        if (dto.supplies !== undefined) {
+            await this.cleanupArrayFiles(current.supplies, dto.supplies, s => [s.refImage]);
+        }
         return doc;
     }
 

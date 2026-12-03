@@ -99,10 +99,10 @@ export class ToolsService {
         };
     }
 
-    private isManagedUrl(url?: string): url is string {
-        if (!url) return false;
-        const publicUrl = process.env.MINIO_PUBLIC_URL || '';
-        return publicUrl.length > 0 && url.startsWith(publicUrl);
+    private async deleteManaged(url?: string | null): Promise<void> {
+        if (url && this.storageService.isManagedUrl(url)) {
+            await this.storageService.deleteFile(url);
+        }
     }
 
     private async validateReagentBuildings(
@@ -193,21 +193,6 @@ export class ToolsService {
             await this.validateReagentBuildings(dto.buildings);
         }
         const current = await this.findOne(id);
-        if (dto.refImage !== undefined) {
-            if (current.refImage && current.refImage !== (dto.refImage ?? current.refImage) && this.isManagedUrl(current.refImage)) {
-                await this.storageService.deleteFile(current.refImage);
-            }
-        }
-        if (dto.certificateImage !== undefined) {
-            if (current.certificateImage && current.certificateImage !== (dto.certificateImage ?? current.certificateImage) && this.isManagedUrl(current.certificateImage)) {
-                await this.storageService.deleteFile(current.certificateImage);
-            }
-        }
-        if (dto.technicalSpec !== undefined) {
-            if (current.technicalSpec && current.technicalSpec !== (dto.technicalSpec ?? current.technicalSpec) && this.isManagedUrl(current.technicalSpec)) {
-                await this.storageService.deleteFile(current.technicalSpec);
-            }
-        }
         const payload: any = { ...dto };
         if (dto.slug) payload.slug = await this.ensureUniqueSlug(dto.slug, id);
         const doc = await this.toolModel.findByIdAndUpdate(
@@ -216,15 +201,24 @@ export class ToolsService {
             { new: true, runValidators: true },
         );
         if (!doc) throw new NotFoundException('Tool not found');
+        if (dto.refImage !== undefined && current.refImage !== dto.refImage) {
+            await this.deleteManaged(current.refImage);
+        }
+        if (dto.certificateImage !== undefined && current.certificateImage !== dto.certificateImage) {
+            await this.deleteManaged(current.certificateImage);
+        }
+        if (dto.technicalSpec !== undefined && current.technicalSpec !== dto.technicalSpec) {
+            await this.deleteManaged(current.technicalSpec);
+        }
         return doc;
     }
 
     async remove(id: string): Promise<void> {
         const doc = await this.toolModel.findByIdAndDelete(id);
         if (!doc) throw new NotFoundException('Tool not found');
-        if (this.isManagedUrl(doc.refImage)) await this.storageService.deleteFile(doc.refImage);
-        if (this.isManagedUrl(doc.certificateImage)) await this.storageService.deleteFile(doc.certificateImage);
-        if (this.isManagedUrl(doc.technicalSpec)) await this.storageService.deleteFile(doc.technicalSpec);
+        await this.deleteManaged(doc.refImage);
+        await this.deleteManaged(doc.certificateImage);
+        await this.deleteManaged(doc.technicalSpec);
         this.logger.log(`Tool deleted: ${doc.slug}`);
     }
 

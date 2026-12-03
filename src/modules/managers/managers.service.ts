@@ -70,7 +70,7 @@ export class ManagersService {
 
     private isManagedUrl(url?: string): url is string {
         if (!url) return false;
-        const publicUrl = process.env.MINIO_PUBLIC_URL || '';
+        const publicUrl = process.env.SILO_PUBLIC_URL || '';
         return publicUrl.length > 0 && url.startsWith(publicUrl);
     }
 

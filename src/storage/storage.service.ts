@@ -32,6 +32,8 @@ export class StorageService implements OnModuleInit {
   private readonly disabled: boolean = false;
 
   private readonly managedPrefixes = ['media', 'avatars', 'branding'];
+  private static readonly KEY_RE =
+    /^[a-z0-9_-]{1,40}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(pdf|jpg|png|webp|gif|mp4|webm)$/i;
 
   constructor(private readonly cfg: ConfigService) {
     const endpoint = cfg.get<string>('SILO_ENDPOINT');
@@ -177,12 +179,31 @@ export class StorageService implements OnModuleInit {
     return this.client.presignedGetObject(this.bucket, key, expiresSec);
   }
 
+  /** Devuelve la key si pertenece a este bucket y la generó uploadFile; si no, null. */
+  private resolveManagedKey(urlOrKey: string): string | null {
+    if (!urlOrKey) return null;
+
+    let key = urlOrKey;
+    if (this.publicUrl) {
+      const base = `${this.publicUrl.replace(/\/$/, '')}/`;
+      if (!urlOrKey.startsWith(base)) return null;
+      key = urlOrKey.slice(base.length);
+    }
+    return StorageService.KEY_RE.test(key) ? key : null;
+  }
+
+  isManagedUrl(urlOrKey: string): boolean {
+    return this.resolveManagedKey(urlOrKey) !== null;
+  }
+
   async deleteFile(urlOrKey: string): Promise<void> {
     if (this.disabled) return;
 
-    const key = this.publicUrl
-      ? urlOrKey.replace(`${this.publicUrl.replace(/\/$/, '')}/`, '')
-      : urlOrKey;
+    const key = this.resolveManagedKey(urlOrKey);
+    if (!key) {
+      this.logger.warn(`Delete rejected (not a managed file): ${urlOrKey}`);
+      return;
+    }
 
     try {
       await this.client.removeObject(this.bucket, key);

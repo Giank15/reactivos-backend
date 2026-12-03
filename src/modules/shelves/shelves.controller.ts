@@ -20,8 +20,8 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard.js';
 import { Public } from '../../common/decorators/public.decorator.js';
 import { Permissions } from '../../common/decorators/permissions.decorator.js';
 
-@ApiTags('Shelfs')
-@Controller('Shelfs')
+@ApiTags('shelves')
+@Controller('shelves')
 @UseGuards(JwtAuthGuard)
 export class ShelvesController {
     constructor(@Inject(ShelvesService) private readonly shelvesService: ShelvesService) { }

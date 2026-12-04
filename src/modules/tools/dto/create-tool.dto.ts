@@ -28,10 +28,10 @@ class ToolBuildingDto {
     @IsOptional()
     amount?: number;
 
-    @ApiProperty({ required: false, default: [] })
-    @IsMongoId({ message: 'BuildingId must be a valid MongoDB ObjectId' })
+    @ApiProperty({ required: false, type: [String], default: [] })
     @IsOptional()
     @IsArray()
+    @IsMongoId({ each: true, message: 'Each shelfId must be a valid MongoDB ObjectId' })
     shelfIds?: string[];
 }
 

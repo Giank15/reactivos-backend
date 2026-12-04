@@ -57,6 +57,7 @@ export class ShelvesService {
         // populate('buildingId') → doc.buildingId es doc o null (si fue borrado)
         const b = doc.buildingId && typeof doc.buildingId === 'object'
             ? {
+                _id: doc.buildingId._id.toString(),
                 slug: doc.buildingId.slug,
                 type: doc.buildingId.type,
                 name: doc.buildingId.name,
@@ -65,6 +66,7 @@ export class ShelvesService {
             : null;
         return {
             ...this.toPublic(doc),
+            _id: doc._id.toString(),
             description: doc.description,
             building: b,
         };
@@ -85,9 +87,16 @@ export class ShelvesService {
             throw new NotFoundException('Building not found');
         }
 
+        // ✅ GENERAR EL SLUG AQUÍ
+        const slug = await this.ensureUniqueSlug(dto.slug || dto.name);
+
+        // ✅ GUARDAR TODOS LOS CAMPOS
         const created = await this.shelfModel.create({
             buildingId: new Types.ObjectId(dto.buildingId),
             name: dto.name.trim(),
+            slug: slug,
+            description: dto.description?.trim() || '',
+            isActive: dto.isActive ?? true,
         });
 
         // Re-query con populate para devolver shape consistente con findOne.
@@ -119,10 +128,8 @@ export class ShelvesService {
                 .lean();
 
             if (!building) {
-                // Building inexistente → resultado vacío, no error.
-                // Filtrar por un nombre que no existe debe devolver [], no 404.
                 return this.paginationService.paginate(
-                    this.shelfModel.find({ _id: null }), // query imposible, 0 resultados
+                    this.shelfModel.find({ _id: null }),
                     this.shelfModel.countDocuments({ _id: null }),
                     page,
                     limit,
@@ -135,7 +142,7 @@ export class ShelvesService {
         const query = this.shelfModel
             .find(filter)
             .populate('buildingId', 'name location')
-            .sort({ name: 1 });      // ← ver nota abajo
+            .sort({ name: 1 });
 
         const countQuery = this.shelfModel.countDocuments(filter);
 
@@ -148,6 +155,7 @@ export class ShelvesService {
         }
         const doc = await this.shelfModel
             .findById(id)
+            .populate('buildingId'); // ✅ Añadido populate para que el form de edición funcione
         if (!doc) throw new NotFoundException('Shelf not found');
         return doc;
     }
@@ -158,7 +166,21 @@ export class ShelvesService {
         }
 
         const update: Record<string, any> = {};
+
+        // ✅ Actualizar todos los campos, no solo el nombre
         if (dto.name !== undefined) update.name = dto.name.trim();
+        if (dto.description !== undefined) update.description = dto.description.trim();
+        if (dto.isActive !== undefined) update.isActive = dto.isActive;
+
+        if (dto.buildingId !== undefined) {
+            const building = await this.buildingModel.findById(dto.buildingId).lean();
+            if (!building) throw new NotFoundException('Building not found');
+            update.buildingId = new Types.ObjectId(dto.buildingId);
+        }
+
+        if (dto.slug !== undefined) {
+            update.slug = await this.ensureUniqueSlug(dto.slug, id);
+        }
 
         const updated = await this.shelfModel
             .findByIdAndUpdate(id, { $set: update }, { new: true })

@@ -154,7 +154,7 @@ export class StorageService implements OnModuleInit {
         file.size,
         {
           'Content-Type': file.mimetype,
-          'Content-Disposition': 'attachment',
+          'Content-Disposition': 'inline',
           'X-Content-Type-Options': 'nosniff',
         },
       );

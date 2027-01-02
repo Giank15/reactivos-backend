@@ -7,7 +7,7 @@ jobs:
   check-changes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check for direct changes to package.json
         run: |
           if git diff HEAD^ HEAD --name-only | grep -q "package.json"; then
